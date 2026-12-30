@@ -27,12 +27,23 @@ below; keep this list in step when an item is done or a new one outranks it.
 
 ## Dependencies
 
-- `pnpm audit`: 1 moderate advisory, `esbuild` through `better-auth` →
-  `drizzle-kit` (esbuild's dev server, which never runs here). Accepted; revisit
-  when drizzle-kit updates. Two deprecated sub-dependencies on the same path.
+- `pnpm audit` (2026-12-30): no high or critical advisories (CI's threshold,
+  D-023), 23 below it, all reviewed by hand. The ones that matter most:
+  **`next` 16.4.3, 7 moderate** (fixed in 16.4.5; they concern `use cache`,
+  image optimisation and self-hosted or Edge setups): take the next patch
+  release of Next. The rest sit in tooling that never runs in production:
+  `esbuild` (drizzle-kit's dev server; two deprecated sub-dependencies on the
+  same path), `hono` and `@hono/node-server` (the MCP SDK under
+  `next-devtools-mcp`), `glob`/`minimatch` (Sentry's and shadcn's build
+  tooling), `semver`, `postcss-selector-parser` (shadcn). Revisit when those
+  packages update.
 - `pnpm-workspace.yaml` overrides the MCP SDK and zod under `next-devtools-mcp`
   to patched versions (decision D-022); remove them when that package updates
   its own dependencies, then check `pnpm audit`.
+- `pnpm-workspace.yaml` also pins `vite` to 8.3.8. It is only a peer of vitest
+  (and `@sentry/cloudflare`), which pnpm installs by itself, so no range or
+  routine update moves it; 8.3.0-8.3.6 has a critical advisory (fixed in 8.3.7).
+  Remove the pin when vitest or the project declares a fixed `vite`.
 - ESLint 9 is marked deprecated upstream (`pnpm install` warns). Moving to
   ESLint 10 depends on `eslint-config-next` supporting it; not started.
 - TypeScript 7 (the native compiler) is out; Dependabot will propose it.

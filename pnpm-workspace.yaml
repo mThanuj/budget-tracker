@@ -17,3 +17,10 @@ overrides:
   # zod 3 has an advisory fixed only in zod 4.6.6+, the version the app uses.
   "next-devtools-mcp>zod": "4.6.7"
   "@modelcontextprotocol/sdk>zod": "4.6.7"
+  # vite is a peer of vitest and @sentry/cloudflare that pnpm installs by itself
+  # (autoInstallPeers), so no dependency range moves it. 8.3.0-8.3.6 has a
+  # critical advisory (GHSA-p4f5-76q4-ffq7, fixed in 8.3.7); 8.3.8 is the
+  # newest 8.3 patch and is inside every dependent's declared range
+  # (^6.4 || ^7 || ^8). Here only vitest (the tests) runs it; Next builds the
+  # app. Drop this when vitest or the project declares a fixed vite.
+  vite: "8.3.8"

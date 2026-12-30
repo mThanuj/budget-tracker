@@ -35,7 +35,11 @@ for each test file from the real migrations. In integration tests only the
 outside world is replaced: the session (`@/server/session`), Next's
 `cookies`/`headers`/`refresh`, Better Auth's sign-out, and Razorpay's API calls
 (the signature checks stay real). All data is made in the test, with fixed
-dates and amounts.
+dates and amounts. Code that reads the clock (`aiAccess`, plan checks) needs
+the date pinned in the test too (`vi.useFakeTimers({ toFake: ["Date"] })`, then
+`vi.setSystemTime(...)`, and `vi.useRealTimers()` in `afterEach`); a fixed date
+in the data alone goes stale as the real date moves on, as `billing.test.ts`
+did on 1 December 2026.
 
 ### End-to-end tests
 
