@@ -1,0 +1,18 @@
+docs/TESTING.md
+  h_bfc075b6e02f74 38-42
+docs/project-memory/changelog.md
+  h_bfc075b6e02f74 15-19
+tests/db/billing.test.ts
+  h_bfc075b6e02f74 3,55-57,139-158,160-161,165,170,175-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "b399bc6196a901e49baa9fb0b0d6bccc431cacf4",
+  "prompts": {},
+  "humans": {
+    "h_bfc075b6e02f74": {
+      "author": "mThanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
