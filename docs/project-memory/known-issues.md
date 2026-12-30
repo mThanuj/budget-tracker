@@ -1,9 +1,10 @@
 # Known issues and technical debt
 
-Confirmed open items as of 2026-10-26. Nothing here is a current outage. When
-you fix one, delete it here and add a line to [changelog.md](changelog.md);
-when you find one, add it with how it was confirmed. Approved future work is in
-[roadmap.md](roadmap.md); deferred security items are kept in
+Confirmed open items, last reviewed 2026-12-30. Nothing here is a current
+outage. When you fix one, delete it here and add a line to
+[changelog.md](changelog.md); when you find one, add it with how it was
+confirmed. Approved future work is in [roadmap.md](roadmap.md); deferred
+security items are kept in
 [SECURITY.md](../../SECURITY.md#known-trade-offs-and-deferred-hardening) (listed
 here only by name).
 
@@ -30,8 +31,10 @@ below; keep this list in step when an item is done or a new one outranks it.
 - `pnpm audit` (2026-12-30): no high or critical advisories (CI's threshold,
   D-023), 23 below it, all reviewed by hand. The ones that matter most:
   **`next` 16.4.3, 7 moderate** (fixed in 16.4.5; they concern `use cache`,
-  image optimisation and self-hosted or Edge setups): take the next patch
-  release of Next. The rest sit in tooling that never runs in production:
+  image optimisation and self-hosted or Edge setups). Dependabot PR #39 (open,
+  CI green on 2026-12-30) moves `next` and `eslint-config-next` to 16.5.3, the
+  newest 16.x and outside all seven advisories' range (16.0.0-16.4.4); merging
+  it clears them. The rest sit in tooling that never runs in production:
   `esbuild` (drizzle-kit's dev server; two deprecated sub-dependencies on the
   same path), `hono` and `@hono/node-server` (the MCP SDK under
   `next-devtools-mcp`), `glob`/`minimatch` (Sentry's and shadcn's build
@@ -46,8 +49,13 @@ below; keep this list in step when an item is done or a new one outranks it.
   Remove the pin when vitest or the project declares a fixed `vite`.
 - ESLint 9 is marked deprecated upstream (`pnpm install` warns). Moving to
   ESLint 10 depends on `eslint-config-next` supporting it; not started.
-- TypeScript 7 (the native compiler) is out; Dependabot will propose it.
-  Check that `eslint-config-next`'s TypeScript ESLint supports it first.
+- TypeScript 7 (the native compiler) is out (7.1.2 is npm's `latest` on
+  2026-12-30), but `eslint-config-next` 16.5.3 still declares the peer
+  `typescript >=4.8.4 <6.1.0`: wait until it accepts 7. Dependabot hasn't
+  opened a PR for it.
+- jsdom 31 (a major; dev only, for the component tests) is Dependabot PR #27.
+  Its CI was green on 2026-11-08, but it conflicts with `main` now; it needs a
+  rebase and a fresh CI run before merging.
 
 ## Not covered by automated tests
 

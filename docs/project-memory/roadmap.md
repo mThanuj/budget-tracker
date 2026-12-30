@@ -3,6 +3,8 @@
 Future work, split by whether the owner has approved it. Fixes and debt live in
 [known-issues.md](known-issues.md), not here. Move an item to "Approved" only
 when the owner says so, and to [changelog.md](changelog.md) when it's done.
+Last checked against the code on 2026-12-30: none of the items below is done
+(payments are still off by default, `BILLING_ENABLED` in `src/config/features.ts`).
 
 ## Approved direction (no date set)
 
