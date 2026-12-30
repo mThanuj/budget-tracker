@@ -1,0 +1,18 @@
+README.md
+  h_bfc075b6e02f74 107-110
+docs/project-memory/known-issues.md
+  h_bfc075b6e02f74 3-7,34-37,52-58
+docs/project-memory/roadmap.md
+  h_bfc075b6e02f74 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "2cc6e3aecfdb0d7f9056d6e2807a192100aeca64",
+  "prompts": {},
+  "humans": {
+    "h_bfc075b6e02f74": {
+      "author": "mThanuj <mullagurithanuj0@gmail.com>"
+    }
+  }
+}
