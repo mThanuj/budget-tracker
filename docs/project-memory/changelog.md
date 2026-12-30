@@ -12,6 +12,11 @@ when you merge something a future agent should know about.
   joins or hooks settings), `cross-spawn` 7.0.6 → 7.1.2 and `parse5` 8.0.1 →
   8.1.1 inside their dependents' ranges (lockfile only), and `vite` pinned to
   8.3.8 in `pnpm-workspace.yaml` (known-issues.md).
+- `tests/db/billing.test.ts` pins the clock where it calls `aiAccess`: it had
+  failed in CI on every run since 1 December 2026, because its subscription
+  fixtures end on 24 November and the plan code drops an "active" one a week
+  later (`isStale`). It was never caused by the dependency updates in
+  Dependabot's PRs. A new case covers that week's boundary (docs/TESTING.md).
 
 ## 2026-11-09
 

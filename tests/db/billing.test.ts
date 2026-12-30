@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { aiAccess } from "@/server/ai/access";
 import { getUserPlan } from "@/server/billing/plan";
 import type { RazorpayConfig, RazorpaySubscription } from "@/server/billing/razorpay";
@@ -52,6 +52,9 @@ describe("Razorpay webhooks", () => {
     };
   });
   afterAll(() => t.close());
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("rejects deliveries without a valid signature", async () => {
     const d = deliver(event("subscription.activated", "sub_1"), "evt_bad");
@@ -133,30 +136,55 @@ describe("Razorpay webhooks", () => {
     );
   });
 
+  // aiAccess reads the clock, and the subscriptions in these tests end on 24 Nov
+  // 2026. An "active" one stops counting a week after its period end (isStale),
+  // so a test that left the clock alone turned red on 1 December 2026, with any
+  // dependency set. Tests that call aiAccess pin the date.
+  const at = (iso: string) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(iso));
+  };
+  const aiEnv = {
+    BILLING_ENABLED: "true",
+    LLM_CHAIN_FREE: "groq",
+    LLM_GROQ_BASE_URL: "https://g",
+    LLM_GROQ_API_KEY: "k",
+    LLM_GROQ_MODEL: "m",
+    LLM_CHAIN_PRO: "groq_paid,groq",
+    LLM_GROQ_PAID_BASE_URL: "https://g",
+    LLM_GROQ_PAID_API_KEY: "k2",
+    LLM_GROQ_PAID_MODEL: "m",
+  };
+
   it("gives Pro users Pro limits and the Pro chain when one is set up", async () => {
-    const env = {
-      BILLING_ENABLED: "true",
-      LLM_CHAIN_FREE: "groq",
-      LLM_GROQ_BASE_URL: "https://g",
-      LLM_GROQ_API_KEY: "k",
-      LLM_GROQ_MODEL: "m",
-      LLM_CHAIN_PRO: "groq_paid,groq",
-      LLM_GROQ_PAID_BASE_URL: "https://g",
-      LLM_GROQ_PAID_API_KEY: "k2",
-      LLM_GROQ_PAID_MODEL: "m",
-    };
-    const pro = await aiAccess(t.db, userId, env);
+    at("2026-11-01T00:00:00Z"); // inside the paid period, like the other tests here
+    const pro = await aiAccess(t.db, userId, aiEnv);
     expect(pro.chain.map((p) => p.name)).toEqual(["groq_paid", "groq"]);
     expect(pro.limits).toMatchObject({ userDaily: 200, chatDaily: 100, globalDaily: Number.POSITIVE_INFINITY });
 
-    const free = await aiAccess(t.db, (await createTestUser(t.db)).id, env);
+    const free = await aiAccess(t.db, (await createTestUser(t.db)).id, aiEnv);
     expect(free.chain.map((p) => p.name)).toEqual(["groq"]);
     expect(free.limits).toEqual({ userDaily: 50, chatDaily: 10, globalDaily: 1500 });
 
     // With payments switched off, even a paying subscriber gets Free.
-    const off = await aiAccess(t.db, userId, { ...env, BILLING_ENABLED: "false" });
+    const off = await aiAccess(t.db, userId, { ...aiEnv, BILLING_ENABLED: "false" });
     expect(off.plan).toMatchObject({ id: "free", subscription: null });
     expect(off.chain.map((p) => p.name)).toEqual(["groq"]);
     expect(off.limits).toEqual({ userDaily: 50, chatDaily: 10, globalDaily: 1500 });
+  });
+
+  it("stops giving Pro a week after an active subscription's period ended, until Razorpay confirms it", async () => {
+    // sub_2 above is "active" and paid to 24 Nov. A late webhook may just be on
+    // its way, so it counts for a week; after that the user is on Free.
+    at("2026-11-30T23:59:59Z");
+    const inGrace = await aiAccess(t.db, userId, aiEnv);
+    expect(inGrace.plan.id).toBe("pro");
+    expect(inGrace.chain.map((p) => p.name)).toEqual(["groq_paid", "groq"]);
+
+    at("2026-12-01T00:00:01Z");
+    const stale = await aiAccess(t.db, userId, aiEnv);
+    expect(stale.plan).toMatchObject({ id: "free", subscription: null });
+    expect(stale.chain.map((p) => p.name)).toEqual(["groq"]);
+    expect(stale.limits).toEqual({ userDaily: 50, chatDaily: 10, globalDaily: 1500 });
   });
 });
